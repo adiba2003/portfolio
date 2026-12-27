@@ -521,7 +521,7 @@
               <span class="eyebrow">Let's Collaborate</span>
               <h2 class="section-title">Direct Inbox &amp; Live Guestbook</h2>
               <p class="section-desc">
-                Messages are persisted safely in SQLite and pushed in real time to the Admin Console. No fake form — real backend storage &amp; SSE delivery.
+                Feel free to send a direct message for opportunities or collaborations, or leave a quick note in the guestbook.
               </p>
             </div>
           </div>
