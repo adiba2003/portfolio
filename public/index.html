@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Syeda Adiba Noshin — Full-Stack Engineer, CP &amp; ML Researcher</title>
+  <meta name="description" content="Real-time developer portfolio of Syeda Adiba Noshin — Final-Year CSE student at BUBT, ICPC Asia Dhaka Regional '25 1st Runner-Up (Female), IEEE CSDE 2026 accepted author, and full-stack web/mobile engineer.">
+  <meta name="author" content="Syeda Adiba Noshin">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Syeda Adiba Noshin — Software Engineer &amp; Researcher">
+  <meta property="og:description" content="Full-Stack Development, Real-Time Backends, Competitive Programming &amp; Trustworthy AI / Graph Neural Networks.">
+  <meta property="og:image" content="/assets/profile.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/assets/profile.jpg">
+
+  <!-- Fonts: Plus Jakarta Sans, Instrument Serif, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/css/tokens.css?v=4">
+  <link rel="stylesheet" href="/css/styles.css?v=4">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Syeda Adiba Noshin",
+    "url": "https://github.com/adiba2003",
+    "jobTitle": "Software Engineer & ML Researcher",
+    "alumniOf": {
+      "@type": "CollegeOrUniversity",
+      "name": "Bangladesh University of Business and Technology (BUBT)"
+    },
+    "sameAs": [
+      "https://github.com/adiba2003",
+      "https://www.linkedin.com/in/syeda-adiba-noshin-a0b6793a5/",
+      "https://codeforces.com/profile/Adiba123",
+      "https://www.codechef.com/users/adiba_noshin"
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Live Broadcast Announcement Banner (pushed over SSE by Admin) -->
+  <div id="broadcast-banner" class="broadcast-banner hidden" role="status" aria-live="polite">
+    <span class="dot"></span>
+    <span id="broadcast-text"></span>
+    <button id="broadcast-close" class="icon-btn" style="width:24px;height:24px;border:none;background:transparent;" aria-label="Dismiss announcement"></button>
+  </div>
+
+  <!-- Sticky Navigation -->
+  <header class="site-header" id="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="nav-brand">
+        <img src="/assets/profile.jpg" alt="Syeda Adiba Noshin" class="nav-avatar">
+        <div>
+          <div class="nav-brand-name">Syeda Adiba Noshin</div>
+          <div class="nav-brand-sub">@adiba2003 · BUBT '26</div>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="nav-links" aria-label="Primary">
+        <a href="#pulse" class="nav-link">Live Pulse</a>
+        <a href="#research" class="nav-link">Research</a>
+        <a href="#projects" class="nav-link">Projects</a>
+        <a href="#cp" class="nav-link">CP &amp; Awards</a>
+        <a href="#skills" class="nav-link">Skills</a>
+        <a href="#education" class="nav-link">Education</a>
+        <a href="#connect" class="nav-link">Connect</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="live-pill" id="live-pill" title="Real-time Server-Sent Events connection">
+          <span class="live-dot"></span>
+          <span class="live-text"><span id="live-viewers">1</span> live</span>
+        </div>
+        <button class="cmd-btn" id="cmd-open" aria-label="Open command palette">
+          <span id="cmd-icon"></span>
+          <span class="cmd-text">Search</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <button class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme"></button>
+        <button class="icon-btn" id="admin-open" aria-label="Admin inbox console" title="Admin Console (Inbox &amp; Live Moderation)"></button>
+        <button class="icon-btn menu-btn" id="menu-btn" aria-label="Toggle navigation menu" aria-expanded="false"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- App renders hydrated sections here smoothly -->
+    <div id="app-root">
+      <section class="hero" id="top">
+        <div class="container">
+          <div style="padding: 80px 0; text-align: center; color: var(--text-muted); font-family: var(--font-mono); font-size: 13px;">
+            Connecting to real-time backend...
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--text);">Syeda Adiba Noshin</strong> · Final-Year CSE Student, BUBT · Dhaka, Bangladesh
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/adiba2003" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://www.linkedin.com/in/syeda-adiba-noshin-a0b6793a5/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a href="https://codeforces.com/profile/Adiba123" target="_blank" rel="noopener noreferrer">Codeforces</a>
+        <a href="https://www.codechef.com/users/adiba_noshin" target="_blank" rel="noopener noreferrer">CodeChef</a>
+        <span class="mono" style="font-size:11.5px;">© 2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Project / Research Inspector Modal -->
+  <div id="modal-backdrop" class="backdrop hidden" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" id="modal-content"></div>
+  </div>
+
+  <!-- Command Palette (Ctrl+K) -->
+  <div id="cmd-backdrop" class="backdrop hidden" role="dialog" aria-modal="true" aria-label="Command palette">
+    <div class="modal cmd-modal">
+      <div class="cmd-input-row">
+        <span id="cmd-search-icon" style="color:var(--text-muted);display:flex;"></span>
+        <input id="cmd-input" type="text" placeholder="Jump to section, project, paper, or action..." autocomplete="off">
+        <kbd style="font-family:var(--font-mono);font-size:10px;color:var(--text-muted);padding:2px 6px;border:1px solid var(--border);border-radius:4px;">ESC</kbd>
+      </div>
+      <div class="cmd-results" id="cmd-results"></div>
+    </div>
+  </div>
+
+  <!-- Admin Inbox & Real-Time Console Drawer -->
+  <div id="admin-backdrop" class="backdrop drawer-backdrop hidden" role="dialog" aria-modal="true" aria-label="Admin Console">
+    <div class="drawer" id="admin-drawer"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="/js/icons.js?v=4"></script>
+  <script src="/js/charts.js?v=4"></script>
+  <script src="/js/app.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: syeda-adiba-noshin-portfolio
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATA_DIR
+        value: /app/data
+      - key: DB_PATH
+        value: /app/data/portfolio.db
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+    # To persist SQLite data (messages, guestbook, likes, analytics) across redeploys,
+    # switch plan to `starter` and uncomment the disk block below:
+    # disk:
+    #   name: portfolio-sqlite-data
+    #   mountPath: /app/data
+    #   sizeGB: 1
