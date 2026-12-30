@@ -115,24 +115,39 @@ heartbeatTimer.unref?.();
 
 let syncTimer = null;
 
-server.listen(config.PORT, config.HOST, () => {
-  console.log('==============================================================');
-  console.log('  Syeda Adiba Noshin — Real-Time Portfolio Server');
-  console.log(`  Local URL : http://${config.HOST === '0.0.0.0' ? '127.0.0.1' : config.HOST}:${config.PORT}`);
-  console.log(`  Database  : ${config.DB_PATH}`);
-  console.log(`  Admin     : ${db.countAdmins() > 0 ? 'Initialized' : 'First-time setup ready in UI'}`);
-  console.log('  SSE Stream: /api/events');
-  console.log('==============================================================');
-
-  // Non-blocking initial sync (works gracefully offline too)
-  if (process.env.DISABLE_AUTO_SYNC !== 'true') {
-    sync.syncAll({ force: false, broadcast: true }).catch(() => {});
-    syncTimer = setInterval(() => {
-      sync.syncAll({ force: false, broadcast: true }).catch(() => {});
-    }, config.AUTO_SYNC_INTERVAL_MS);
-    syncTimer.unref?.();
+async function start() {
+  try {
+    const cloud = await db.hydrateCloud();
+    if (cloud.enabled) {
+      console.log(
+        `  Cloud DB  : Turso connected (hydrated ${cloud.hydrated.guestbook} notes, ${cloud.hydrated.messages} msgs)`
+      );
+    }
+  } catch (err) {
+    console.error('  Cloud DB  : Turso hydration failed (using local SQLite):', err.message);
   }
-});
+
+  server.listen(config.PORT, config.HOST, () => {
+    console.log('==============================================================');
+    console.log('  Syeda Adiba Noshin — Real-Time Portfolio Server');
+    console.log(`  Local URL : http://${config.HOST === '0.0.0.0' ? '127.0.0.1' : config.HOST}:${config.PORT}`);
+    console.log(`  Storage   : ${db.turso.getStorageLabel()} (${config.DB_PATH})`);
+    console.log(`  Admin     : ${db.countAdmins() > 0 ? 'Initialized' : 'First-time setup ready in UI'}`);
+    console.log('  SSE Stream: /api/events');
+    console.log('==============================================================');
+
+    // Non-blocking initial sync (works gracefully offline too)
+    if (process.env.DISABLE_AUTO_SYNC !== 'true') {
+      sync.syncAll({ force: false, broadcast: true }).catch(() => {});
+      syncTimer = setInterval(() => {
+        sync.syncAll({ force: false, broadcast: true }).catch(() => {});
+      }, config.AUTO_SYNC_INTERVAL_MS);
+      syncTimer.unref?.();
+    }
+  });
+}
+
+start();
 
 function shutdown(signal) {
   console.log(`\nReceived ${signal}, shutting down cleanly...`);

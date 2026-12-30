@@ -18,6 +18,11 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+      # Recommended free-tier permanent storage via Turso (https://turso.tech):
+      - key: TURSO_DATABASE_URL
+        sync: false
+      - key: TURSO_AUTH_TOKEN
+        sync: false
     # To persist SQLite data (messages, guestbook, likes, analytics) across redeploys,
     # switch plan to `starter` and uncomment the disk block below:
     # disk:

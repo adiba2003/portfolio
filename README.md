@@ -42,10 +42,24 @@ Copy `.env.example` to `.env`:
 
 ---
 
+## Permanent Free Storage on Render (Turso Cloud SQLite)
+
+Render's **Free tier** wipes the local container disk when it sleeps or redeploys. To make **Live Guestbook notes, Contact Messages, Project Likes, Views & Admin Account permanent forever** for **$0**:
+
+1. Create a free account at [turso.tech](https://turso.tech) (no credit card required).
+2. Create a database (e.g. `portfolio-db`).
+3. Copy the **Database URL** (`libsql://...`) and generate a **Read & Write Auth Token**.
+4. In **Render → Your Service → Environment**, add:
+   - `TURSO_DATABASE_URL` = your `libsql://...` URL
+   - `TURSO_AUTH_TOKEN` = your Turso token
+5. Save & redeploy. Visit `/api/health` — it will show `"storage": "turso+sqlite"`, meaning every Guestbook note and message is durably stored in Turso cloud and automatically restored on every restart!
+
+---
+
 ## Deploy on Render (Full Real-Time SSE + SQLite)
 
 This project includes a production `Dockerfile` (`node:24-slim`) and `render.yaml`:
 1. Push `portfolio/` to your GitHub repository (e.g. `adiba2003/portfolio`).
 2. On [Render](https://render.com), click **New + → Blueprint** and connect the repository.
 3. Render automatically builds the Docker image, sets `HOST=0.0.0.0`, monitors `/api/health`, and launches your live HTTPS URL.
-4. *(Optional)* Switch the plan to `starter` and uncomment the `disk` section in `render.yaml` to persist SQLite data across redeploys.
+4. *(Optional)* Add `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for permanent free-tier storage (recommended above), or switch to the `starter` plan and uncomment `disk:` in `render.yaml`.

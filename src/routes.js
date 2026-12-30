@@ -111,6 +111,7 @@ async function handleApi(req, res, url) {
     return sendJson(res, 200, {
       ok: true,
       service: 'syeda-adiba-noshin-portfolio',
+      storage: store.turso.getStorageLabel(),
       uptimeSec: Math.floor(process.uptime()),
       liveViewers: realtime.getLiveCount(),
       node: process.version,
@@ -156,7 +157,7 @@ async function handleApi(req, res, url) {
   // 3. Full Portfolio Bootstrap Payload
   if (pathname === '/api/portfolio' && method === 'GET') {
     const guestbook = db
-      .prepare('SELECT id, name, role, message, created_at AS createdAt FROM guestbook ORDER BY id DESC LIMIT 30')
+      .prepare('SELECT id, name, role, message, created_at AS createdAt FROM guestbook ORDER BY id DESC LIMIT 500')
       .all();
 
     return sendJson(res, 200, {
@@ -179,6 +180,7 @@ async function handleApi(req, res, url) {
         guestbookCount: db.prepare('SELECT COUNT(*) AS c FROM guestbook').get().c,
       },
       adminConfigured: store.countAdmins() > 0,
+      storage: store.turso.getStorageLabel(),
       serverTime: new Date().toISOString(),
     });
   }
@@ -255,7 +257,7 @@ async function handleApi(req, res, url) {
   // 7. Real-Time Guestbook
   if (pathname === '/api/guestbook' && method === 'GET') {
     const rows = db
-      .prepare('SELECT id, name, role, message, created_at AS createdAt FROM guestbook ORDER BY id DESC LIMIT 40')
+      .prepare('SELECT id, name, role, message, created_at AS createdAt FROM guestbook ORDER BY id DESC LIMIT 500')
       .all();
     return sendJson(res, 200, { entries: rows });
   }
@@ -287,10 +289,23 @@ async function handleApi(req, res, url) {
     }
 
     const createdAt = new Date().toISOString();
-    const resDb = db
-      .prepare('INSERT INTO guestbook (name, role, message, created_at) VALUES (?, ?, ?, ?)')
-      .run(name, role, message, createdAt);
-    const entry = { id: Number(resDb.lastInsertRowid), name, role, message, createdAt };
+    let entryId;
+    if (store.turso.isEnabled()) {
+      const remote = await store.turso.exec(
+        'INSERT INTO guestbook (name, role, message, created_at) VALUES (?, ?, ?, ?)',
+        [name, role, message, createdAt]
+      );
+      entryId = remote.lastInsertRowid;
+      db.prepare(
+        'INSERT OR REPLACE INTO guestbook (id, name, role, message, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(entryId, name, role, message, createdAt);
+    } else {
+      const resDb = db
+        .prepare('INSERT INTO guestbook (name, role, message, created_at) VALUES (?, ?, ?, ?)')
+        .run(name, role, message, createdAt);
+      entryId = Number(resDb.lastInsertRowid);
+    }
+    const entry = { id: entryId, name, role, message, createdAt };
 
     const act = store.recordActivity('guestbook', name, `Left a ${role} note on the wall`);
     realtime.broadcast('guestbook_new', entry);
@@ -330,14 +345,27 @@ async function handleApi(req, res, url) {
     }
 
     const createdAt = new Date().toISOString();
-    const info = db
-      .prepare(
-        'INSERT INTO messages (name, email, subject, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-      )
-      .run(name, email, subject, message, 'unread', createdAt);
+    let messageId;
+    if (store.turso.isEnabled()) {
+      const remote = await store.turso.exec(
+        'INSERT INTO messages (name, email, subject, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+        [name, email, subject, message, 'unread', createdAt]
+      );
+      messageId = remote.lastInsertRowid;
+      db.prepare(
+        'INSERT OR REPLACE INTO messages (id, name, email, subject, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+      ).run(messageId, name, email, subject, message, 'unread', createdAt);
+    } else {
+      const info = db
+        .prepare(
+          'INSERT INTO messages (name, email, subject, message, status, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+        )
+        .run(name, email, subject, message, 'unread', createdAt);
+      messageId = Number(info.lastInsertRowid);
+    }
 
     const record = {
-      id: Number(info.lastInsertRowid),
+      id: messageId,
       name,
       email,
       subject,
@@ -388,10 +416,23 @@ async function handleApi(req, res, url) {
     }
 
     const now = new Date().toISOString();
-    const info = db
-      .prepare('INSERT INTO admin_users (email, name, password_hash, created_at) VALUES (?, ?, ?, ?)')
-      .run(email, name, hashPassword(password), now);
-    const adminId = Number(info.lastInsertRowid);
+    const passwordHash = hashPassword(password);
+    let adminId;
+    if (store.turso.isEnabled()) {
+      const remote = await store.turso.exec(
+        'INSERT INTO admin_users (email, name, password_hash, created_at) VALUES (?, ?, ?, ?)',
+        [email, name, passwordHash, now]
+      );
+      adminId = remote.lastInsertRowid;
+      db.prepare(
+        'INSERT OR REPLACE INTO admin_users (id, email, name, password_hash, created_at) VALUES (?, ?, ?, ?, ?)'
+      ).run(adminId, email, name, passwordHash, now);
+    } else {
+      const info = db
+        .prepare('INSERT INTO admin_users (email, name, password_hash, created_at) VALUES (?, ?, ?, ?)')
+        .run(email, name, passwordHash, now);
+      adminId = Number(info.lastInsertRowid);
+    }
     const token = signToken({ sub: adminId, email, role: 'admin' }, store.getSessionSecret());
 
     return sendJson(
@@ -446,7 +487,7 @@ async function handleApi(req, res, url) {
         .all();
       const guestbook = db
         .prepare(
-          'SELECT id, name, role, message, created_at AS createdAt FROM guestbook ORDER BY id DESC LIMIT 100'
+          'SELECT id, name, role, message, created_at AS createdAt FROM guestbook ORDER BY id DESC LIMIT 500'
         )
         .all();
       const unreadCount = db
@@ -472,12 +513,18 @@ async function handleApi(req, res, url) {
       const id = Number(msgMatch[1]);
       const body = await readJsonBody(req);
       const status = body.status === 'read' ? 'read' : 'unread';
+      if (store.turso.isEnabled()) {
+        await store.turso.exec('UPDATE messages SET status = ? WHERE id = ?', [status, id]);
+      }
       db.prepare('UPDATE messages SET status = ? WHERE id = ?').run(status, id);
       return sendJson(res, 200, { ok: true, id, status });
     }
 
     if (msgMatch && method === 'DELETE') {
       const id = Number(msgMatch[1]);
+      if (store.turso.isEnabled()) {
+        await store.turso.exec('DELETE FROM messages WHERE id = ?', [id]);
+      }
       db.prepare('DELETE FROM messages WHERE id = ?').run(id);
       return sendJson(res, 200, { ok: true, id });
     }
@@ -485,6 +532,9 @@ async function handleApi(req, res, url) {
     const gbMatch = pathname.match(/^\/api\/admin\/guestbook\/(\d+)$/);
     if (gbMatch && method === 'DELETE') {
       const id = Number(gbMatch[1]);
+      if (store.turso.isEnabled()) {
+        await store.turso.exec('DELETE FROM guestbook WHERE id = ?', [id]);
+      }
       db.prepare('DELETE FROM guestbook WHERE id = ?').run(id);
       realtime.broadcast('guestbook_delete', { id });
       return sendJson(res, 200, { ok: true, id });

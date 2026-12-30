@@ -6,6 +6,7 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const config = require('./config');
 const seed = require('./seed');
+const turso = require('./turso');
 const { hashPassword } = require('./security');
 
 fs.mkdirSync(path.dirname(config.DB_PATH), { recursive: true });
@@ -104,13 +105,13 @@ function initSchema() {
   if (!config.SESSION_SECRET) {
     const existing = getMeta('session_secret');
     if (!existing) {
-      setMeta('session_secret', crypto.randomBytes(48).toString('hex'));
+      setMeta('session_secret', crypto.randomBytes(48).toString('hex'), { syncCloud: false });
     }
   }
 
   // Ensure total_views meta key exists
   if (!getMeta('total_views')) {
-    setMeta('total_views', '0');
+    setMeta('total_views', '0', { syncCloud: false });
   }
 
   // Ensure baseline endorsement & project like rows exist (starting cleanly at 0 — zero fake stats!)
@@ -144,12 +145,20 @@ function getMeta(key) {
   return row ? row.value : null;
 }
 
-function setMeta(key, value) {
+function setMeta(key, value, { syncCloud = true } = {}) {
+  const now = new Date().toISOString();
   db.prepare(`
     INSERT INTO meta (key, value, updated_at)
     VALUES (?, ?, ?)
     ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at
-  `).run(key, String(value), new Date().toISOString());
+  `).run(key, String(value), now);
+  if (syncCloud) {
+    turso.mirror(
+      `INSERT INTO meta (key, value, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`,
+      [key, String(value), now]
+    );
+  }
 }
 
 function getSessionSecret() {
@@ -197,6 +206,10 @@ function recordActivity(type, actor, summary) {
   db.prepare(
     'DELETE FROM activity_feed WHERE id NOT IN (SELECT id FROM activity_feed ORDER BY id DESC LIMIT 100)'
   ).run();
+  turso.mirror(
+    'INSERT INTO activity_feed (type, actor, summary, created_at) VALUES (?, ?, ?, ?)',
+    [type, actor, summary, now]
+  );
   return {
     id: Number(res.lastInsertRowid),
     type,
@@ -220,6 +233,11 @@ function incrementView() {
     INSERT INTO page_views (day, count) VALUES (?, 1)
     ON CONFLICT(day) DO UPDATE SET count = count + 1
   `).run(today);
+  turso.mirror(
+    `INSERT INTO page_views (day, count) VALUES (?, 1)
+     ON CONFLICT(day) DO UPDATE SET count = count + 1`,
+    [today]
+  );
   const todayRow = db.prepare('SELECT count FROM page_views WHERE day = ?').get(today);
   return { totalViews: total, todayViews: todayRow ? todayRow.count : 1 };
 }
@@ -278,6 +296,25 @@ function toggleProjectLike(projectId, voterHash) {
   }
 
   const updated = db.prepare('SELECT count FROM project_likes WHERE project_id = ?').get(projectId);
+  if (turso.isEnabled()) {
+    const ops = [
+      {
+        sql: `INSERT INTO project_likes (project_id, count, updated_at) VALUES (?, ?, ?)
+              ON CONFLICT(project_id) DO UPDATE SET count = excluded.count, updated_at = excluded.updated_at`,
+        args: [projectId, updated.count, now],
+      },
+      already
+        ? {
+            sql: 'DELETE FROM project_like_votes WHERE project_id = ? AND voter_hash = ?',
+            args: [projectId, voterHash],
+          }
+        : {
+            sql: 'INSERT OR IGNORE INTO project_like_votes (project_id, voter_hash, created_at) VALUES (?, ?, ?)',
+            args: [projectId, voterHash, now],
+          },
+    ];
+    turso.pipeline(ops).catch((err) => console.error('[Turso like sync]:', err.message));
+  }
   return { projectId, count: updated.count, liked: !already };
 }
 
@@ -328,13 +365,68 @@ function toggleEndorsement(topicId, voterHash) {
 
   const row = db.prepare('SELECT count FROM endorsements WHERE topic_id = ?').get(topicId);
   const topic = seed.ENDORSE_TOPICS.find((t) => t.id === topicId);
+  if (turso.isEnabled()) {
+    const ops = [
+      {
+        sql: `INSERT INTO endorsements (topic_id, count, updated_at) VALUES (?, ?, ?)
+              ON CONFLICT(topic_id) DO UPDATE SET count = excluded.count, updated_at = excluded.updated_at`,
+        args: [topicId, row.count, now],
+      },
+      already
+        ? {
+            sql: 'DELETE FROM endorsement_votes WHERE topic_id = ? AND voter_hash = ?',
+            args: [topicId, voterHash],
+          }
+        : {
+            sql: 'INSERT OR IGNORE INTO endorsement_votes (topic_id, voter_hash, created_at) VALUES (?, ?, ?)',
+            args: [topicId, voterHash, now],
+          },
+    ];
+    turso.pipeline(ops).catch((err) => console.error('[Turso endorse sync]:', err.message));
+  }
   return { id: topicId, label: topic.label, count: row.count, endorsed: !already };
+}
+
+async function hydrateCloud() {
+  if (!turso.isEnabled()) {
+    return { enabled: false, storage: 'local-sqlite' };
+  }
+  const result = await turso.initAndHydrate(db);
+  // Ensure baseline rows exist locally after hydration
+  const now = new Date().toISOString();
+  const insertLike = db.prepare(
+    'INSERT OR IGNORE INTO project_likes (project_id, count, updated_at) VALUES (?, 0, ?)'
+  );
+  for (const p of seed.PROJECTS) insertLike.run(p.id, now);
+  for (const r of seed.RESEARCH_PAPERS) insertLike.run(r.id, now);
+  const insertEndorse = db.prepare(
+    'INSERT OR IGNORE INTO endorsements (topic_id, count, updated_at) VALUES (?, 0, ?)'
+  );
+  for (const t of seed.ENDORSE_TOPICS) insertEndorse.run(t.id, now);
+  // Mirror session_secret up to Turso if Turso did not have one yet
+  if (!config.SESSION_SECRET) {
+    const sec = getMeta('session_secret');
+    if (sec) {
+      turso.mirror(
+        `INSERT OR IGNORE INTO meta (key, value, updated_at) VALUES (?, ?, ?)`,
+        ['session_secret', sec, now]
+      );
+    }
+  }
+  const views = getMeta('total_views') || '0';
+  turso.mirror(
+    `INSERT OR IGNORE INTO meta (key, value, updated_at) VALUES (?, ?, ?)`,
+    ['total_views', views, now]
+  );
+  return result;
 }
 
 initSchema();
 
 module.exports = {
   db,
+  turso,
+  hydrateCloud,
   getMeta,
   setMeta,
   getSessionSecret,

@@ -49,6 +49,8 @@ module.exports = {
   ADMIN_EMAIL: (process.env.ADMIN_EMAIL || 'adibanoshin01@gmail.com').trim().toLowerCase(),
   ADMIN_PASSWORD: process.env.ADMIN_PASSWORD || '',
   SESSION_SECRET: process.env.SESSION_SECRET || '',
+  TURSO_DATABASE_URL: process.env.TURSO_DATABASE_URL || '',
+  TURSO_AUTH_TOKEN: process.env.TURSO_AUTH_TOKEN || '',
   SYNC_TTL_MS: Math.max(60_000, Number(process.env.SYNC_TTL_MS) || 15 * 60_000),
   AUTO_SYNC_INTERVAL_MS: Math.max(300_000, Number(process.env.AUTO_SYNC_INTERVAL_MS) || 30 * 60_000),
   MAX_BODY_BYTES: 64 * 1024,
