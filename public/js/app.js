@@ -224,11 +224,11 @@
                 Building <span class="serif-italic">real-time</span> software &amp; trustworthy AI.
               </h1>
               <p class="hero-sub">
-                Hi, I'm <strong>${esc(profile.name)}</strong> — a final-year CSE student at <strong>BUBT</strong> (CGPA ${esc(profile.cgpa)}, up to 7th sem).
+                Hi, I'm <strong>${esc(profile.name)}</strong> — a final-year CSE undergraduate at <strong>BUBT</strong> (CGPA ${esc(profile.cgpa)}, up to 7th sem; expected ${esc(profile.graduationYear)}).
                 I ship full-stack web &amp; mobile apps, solve algorithmic problems at <strong>ICPC</strong> level, and publish machine learning research in <strong>Graph Neural Networks</strong>.
               </p>
               <div class="hero-meta-strip">
-                <span>${I.grad} ${esc(profile.universityShort)} · Class of ${esc(profile.graduationYear)}</span>
+                <span>${I.grad} ${esc(profile.universityShort)} · Expected ${esc(profile.graduationYear)}</span>
                 <span>${I.award} IEEE CSDE 2026 Accepted</span>
                 <span>${I.mapPin} ${esc(profile.location)}</span>
               </div>
@@ -265,7 +265,7 @@
               <div class="glance-card" aria-label="Quick profile highlights">
                 <div class="glance-row">
                   <span class="k">Education</span>
-                  <span class="v">B.Sc. CSE · BUBT</span>
+                  <span class="v">B.Sc. CSE · BUBT (${esc(profile.graduationYear)})</span>
                 </div>
                 <div class="glance-row">
                   <span class="k">CGPA</span>

@@ -9,7 +9,7 @@
 const PROFILE = {
   name: 'Syeda Adiba Noshin',
   shortName: 'Adiba Noshin',
-  role: 'Final-Year CSE Student & Full-Stack Engineer',
+  role: 'Final-Year CSE Undergraduate & Full-Stack Engineer',
   headline: 'Engineering real-time systems, mobile apps & trustworthy AI.',
   tagline: 'Full-Stack Developer • Competitive Programmer • ML & GNN Researcher',
   university: 'Bangladesh University of Business and Technology (BUBT)',
@@ -18,14 +18,14 @@ const PROFILE = {
   degree: 'B.Sc. in Computer Science & Engineering',
   cgpa: '3.77',
   cgpaNote: 'Up to 7th Semester',
-  status: 'Final Year',
-  graduationYear: '2026',
+  status: 'Final-Year Undergraduate',
+  graduationYear: 'Jan 2027',
   location: 'Dhaka, Bangladesh',
   email: 'adibanoshin01@gmail.com',
   phone: '+88 01780368755',
   availability: 'Open to Internships, SWE Roles & Research Collaboration',
   bio: [
-    "I'm a final-year B.Sc. in Computer Science & Engineering student at Bangladesh University of Business and Technology (BUBT), Dhaka (CGPA 3.77 up to 7th semester).",
+    "I'm a final-year B.Sc. in Computer Science & Engineering undergraduate at Bangladesh University of Business and Technology (BUBT), Dhaka (CGPA 3.77 up to 7th semester; expected graduation: Jan 2027).",
     "I build full-stack web and mobile applications with real-time backends (React, React Native Expo, Node.js, Express.js, MongoDB, SQLite, Socket.IO, SSE), compete in ICPC and national programming contests, and conduct reproducible machine learning research spanning Graph Neural Networks, trustworthy medical AI, and cross-project software vulnerability detection."
   ],
   socials: {
@@ -433,7 +433,7 @@ const EDUCATION = [
     degree: 'B.Sc. in Computer Science & Engineering',
     institution: 'Bangladesh University of Business and Technology (BUBT)',
     location: 'Dhaka, Bangladesh',
-    period: 'Final Year • Expected 2026',
+    period: 'Final-Year Undergraduate • Expected Jan 2027',
     meta: 'CGPA 3.77 (Up to 7th Sem)',
     note: 'Core focus: Algorithms, Data Structures, Software Engineering, DBMS, AI/ML & Computer Networks.',
   },
